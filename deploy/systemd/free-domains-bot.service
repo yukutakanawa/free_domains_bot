@@ -1,0 +1,16 @@
+[Unit]
+Description=Slack bot: free drop / dropopt domains (Socket Mode)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@INSTALL_USER@
+WorkingDirectory=@PROJECT_DIR@
+EnvironmentFile=@PROJECT_DIR@/.env
+ExecStart=@PROJECT_DIR@/.venv/bin/python @PROJECT_DIR@/app.py
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

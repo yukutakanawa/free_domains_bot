@@ -1,0 +1,10 @@
+[Unit]
+Description=Post daily free domains report to Slack
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=@INSTALL_USER@
+WorkingDirectory=@PROJECT_DIR@
+EnvironmentFile=@PROJECT_DIR@/.env
+ExecStart=@PROJECT_DIR@/.venv/bin/python @PROJECT_DIR@/send_report.py

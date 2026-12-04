@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily domain report at 10:00 Moscow time
+
+[Timer]
+OnCalendar=*-*-* 10:00:00
+Timezone=Europe/Moscow
+Persistent=true
+Unit=free-domains-bot-report.service
+
+[Install]
+WantedBy=timers.target
