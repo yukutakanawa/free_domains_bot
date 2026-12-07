@@ -8,7 +8,7 @@ chmod +x deploy/install.sh
 sudo bash deploy/install.sh
 ```
 
-Скрипт:
+Скрипт!:
 
 - создаёт `.venv` и ставит пакеты из `requirements.txt`;
 - регистрирует `free-domains-bot.service` (бот всегда в фоне);
