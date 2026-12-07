@@ -110,17 +110,17 @@ def _counts_from_rows(rows: list[dict[str, Any]]) -> dict[str, int]:
     return result
 
 
-def fetch_remaining_by_type(*, force_refresh: bool = False) -> dict[str, int]:
+def _use_redash_cache() -> bool:
+    return os.getenv("REDASH_USE_CACHE", "false").lower() in ("1", "true", "yes")
+
+
+def fetch_remaining_by_type() -> dict[str, int]:
+    """Как /free-domains: по умолчанию новый запуск запроса в Redash, не старый кэш."""
     query_id = _query_id()
-    env_refresh = os.getenv("REDASH_REFRESH_ON_REQUEST", "false").lower() in (
-        "1",
-        "true",
-        "yes",
-    )
-    refresh = force_refresh or env_refresh
     with requests.Session() as session:
-        if refresh:
+        if not _use_redash_cache():
             _refresh_query(session, query_id)
-        max_age = 0 if refresh else None
-        payload = _fetch_results_json(session, query_id, max_age_override=max_age)
+            payload = _fetch_results_json(session, query_id, max_age_override=0)
+        else:
+            payload = _fetch_results_json(session, query_id)
     return _counts_from_rows(_rows_from_payload(payload))

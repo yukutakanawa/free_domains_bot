@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Python syntax
+        run: python -m compileall -q app.py formatting.py redash.py send_report.py
+
+      - name: Imports
+        run: python -c "import formatting, redash"
+
+      - name: Shellcheck
+        run: shellcheck deploy/*.sh
