@@ -33,6 +33,15 @@ sudo journalctl -u free-domains-bot -f
 sudo systemctl start free-domains-bot-report.service
 ```
 
+## Отчёт по таймеру и данные Redash
+
+Ежедневный отчёт (`send_report.py`) **перезапускает запрос в Redash** перед отправкой.  
+Команда `/free-domains` по умолчанию берёт последний сохранённый результат; для актуальных цифр в `.env`:
+
+```env
+REDASH_REFRESH_ON_REQUEST=true
+```
+
 ## Перезапуск после обновления кода
 
 ```bash

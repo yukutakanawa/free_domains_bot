@@ -44,12 +44,20 @@ def _refresh_query(session: requests.Session, query_id: int) -> None:
     raise TimeoutError("Redash query refresh timed out")
 
 
-def _fetch_results_json(session: requests.Session, query_id: int) -> dict[str, Any]:
+def _fetch_results_json(
+    session: requests.Session,
+    query_id: int,
+    *,
+    max_age_override: int | None = None,
+) -> dict[str, Any]:
     url = urljoin(_base_url() + "/", f"api/queries/{query_id}/results.json")
     params: dict[str, Any] = {}
-    max_age = os.getenv("REDASH_MAX_AGE")
-    if max_age is not None and max_age != "":
-        params["max_age"] = int(max_age)
+    if max_age_override is not None:
+        params["max_age"] = max_age_override
+    else:
+        max_age = os.getenv("REDASH_MAX_AGE")
+        if max_age is not None and max_age != "":
+            params["max_age"] = int(max_age)
     timeout = int(os.getenv("REDASH_HTTP_TIMEOUT", "60"))
     resp = session.get(url, headers=_headers(), params=params, timeout=timeout)
     resp.raise_for_status()
@@ -102,15 +110,17 @@ def _counts_from_rows(rows: list[dict[str, Any]]) -> dict[str, int]:
     return result
 
 
-def fetch_remaining_by_type() -> dict[str, int]:
+def fetch_remaining_by_type(*, force_refresh: bool = False) -> dict[str, int]:
     query_id = _query_id()
-    refresh = os.getenv("REDASH_REFRESH_ON_REQUEST", "false").lower() in (
+    env_refresh = os.getenv("REDASH_REFRESH_ON_REQUEST", "false").lower() in (
         "1",
         "true",
         "yes",
     )
+    refresh = force_refresh or env_refresh
     with requests.Session() as session:
         if refresh:
             _refresh_query(session, query_id)
-        payload = _fetch_results_json(session, query_id)
+        max_age = 0 if refresh else None
+        payload = _fetch_results_json(session, query_id, max_age_override=max_age)
     return _counts_from_rows(_rows_from_payload(payload))
