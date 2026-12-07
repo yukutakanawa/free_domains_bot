@@ -1,0 +1,2 @@
+# Пользователю сервиса разрешён только перезапуск бота (нужен для автодеплоя).
+@INSTALL_USER@ ALL=(root) NOPASSWD: /usr/bin/systemctl restart free-domains-bot.service
