@@ -48,6 +48,19 @@ for unit in free-domains-bot.service free-domains-bot-report.service free-domain
   render_unit "$SCRIPT_DIR/systemd/$unit" "$UNIT_DIR/$unit"
 done
 
+# Автодеплой: пользователю сервиса разрешён только перезапуск бота
+chmod +x "$SCRIPT_DIR/deploy.sh"
+SUDOERS_TMP="$(mktemp)"
+render_unit "$SCRIPT_DIR/sudoers/free-domains-bot-deploy" "$SUDOERS_TMP"
+if visudo -cf "$SUDOERS_TMP" >/dev/null; then
+  install -m 0440 -o root -g root "$SUDOERS_TMP" /etc/sudoers.d/free-domains-bot-deploy
+else
+  rm -f "$SUDOERS_TMP"
+  echo "Ошибка: sudoers-правило не прошло проверку visudo"
+  exit 1
+fi
+rm -f "$SUDOERS_TMP"
+
 systemctl daemon-reload
 systemctl enable --now free-domains-bot.service
 systemctl enable --now free-domains-bot-report.timer
